@@ -1,0 +1,18 @@
+node_modules/
+dist/
+build/
+coverage/
+
+# Real credentials never belong in the repo — only .env.example is committed.
+.env
+.env.*
+!.env.example
+
+*.log
+npm-debug.log*
+.DS_Store
+.vite/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.tsbuildinfo

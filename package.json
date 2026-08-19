@@ -1,0 +1,30 @@
+{
+  "name": "webrtc-p2p",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Two-person peer-to-peer video, audio and chat over native WebRTC, with a thin Node signaling server.",
+  "type": "module",
+  "engines": {
+    "node": ">=18.17"
+  },
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently --kill-others-on-fail --names \"server,client\" --prefix-colors \"magenta,cyan\" \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "npm run dev --workspace server",
+    "dev:client": "npm run dev --workspace client",
+    "build": "npm run build --workspace server && npm run build --workspace client",
+    "build:server": "npm run build --workspace server",
+    "build:client": "npm run build --workspace client",
+    "start": "cross-env NODE_ENV=production SERVE_CLIENT=true npm run start --workspace server",
+    "typecheck": "npm run typecheck --workspace server && npm run typecheck --workspace client",
+    "clean": "rm -rf client/dist server/dist node_modules/.vite"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "cross-env": "^7.0.3",
+    "typescript": "^5.7.3"
+  }
+}

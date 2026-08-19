@@ -1,0 +1,1518 @@
+/* ==========================================================================
+   webrtc-p2p — stylesheet
+
+   Plain modern CSS: custom properties for the design tokens, grid and flex for
+   layout, container-relative units so everything scales. No framework, because
+   the surface area here is small enough that one file is easier to reason
+   about than a utility vocabulary.
+
+   The palette is a dark developer aesthetic — near-black backgrounds, one
+   indigo accent, and semantic colours reserved for connection state so that a
+   green dot always means the same thing.
+   ========================================================================== */
+
+:root {
+  /* Surfaces, from furthest back to nearest front. */
+  --bg: #08090d;
+  --bg-elevated: #0d0f15;
+  --surface: #12141c;
+  --surface-2: #171a24;
+  --surface-3: #1e2230;
+
+  --border: #242938;
+  --border-strong: #333a4d;
+
+  --text: #e8eaf2;
+  --text-muted: #939bb4;
+  --text-subtle: #6a7186;
+
+  --accent: #7c8cff;
+  --accent-strong: #6070f5;
+  --accent-soft: rgba(124, 140, 255, 0.14);
+
+  --good: #35d39a;
+  --good-soft: rgba(53, 211, 154, 0.14);
+  --warn: #f5b544;
+  --warn-soft: rgba(245, 181, 68, 0.14);
+  --bad: #f4676b;
+  --bad-soft: rgba(244, 103, 107, 0.14);
+
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 20px;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Inter, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --duration: 180ms;
+
+  --chat-width: 356px;
+  /* Approximate height of the sticky control bar. Used to keep the mobile
+     chat sheet and the debug panel clear of it. */
+  --call-footer-height: calc(4.2rem + env(safe-area-inset-bottom, 0px));
+
+  color-scheme: dark;
+}
+
+/* --- Reset ---------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* A very subtle two-point glow keeps the near-black from reading as flat. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(60rem 40rem at 12% -10%, rgba(124, 140, 255, 0.09), transparent 60%),
+    radial-gradient(50rem 36rem at 100% 0%, rgba(53, 211, 154, 0.05), transparent 55%);
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  background: var(--surface-2);
+  padding: 0.1em 0.35em;
+  border-radius: 5px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Respect a user's reduced-motion preference — this app has a pulsing status
+   dot and several transitions, all of which are decorative. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --- Brand ---------------------------------------------------------------- */
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.brand__mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--good) 130%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+  flex-shrink: 0;
+}
+
+.brand__name {
+  white-space: nowrap;
+}
+
+.brand--large {
+  font-size: 1.05rem;
+}
+
+/* On a phone the header has to fit a mark, a room code and a status pill.
+   The wordmark is the least informative of the three, so it goes first. */
+@media (max-width: 30rem) {
+  .room__header .brand__name {
+    display: none;
+  }
+}
+
+.brand--large .brand__mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+}
+
+/* --- Buttons -------------------------------------------------------------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.05rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.94rem;
+  font-weight: 550;
+  border: 1px solid transparent;
+  transition:
+    background-color var(--duration) var(--ease),
+    border-color var(--duration) var(--ease),
+    transform var(--duration) var(--ease);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.button--primary {
+  background: var(--accent-strong);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+.button--primary:hover:not(:disabled) {
+  background: var(--accent);
+}
+
+.button--secondary {
+  background: var(--surface-3);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.button--secondary:hover:not(:disabled) {
+  background: var(--border);
+}
+
+.button--ghost {
+  background: transparent;
+  border-color: var(--border-strong);
+  color: var(--text-muted);
+}
+
+.button--ghost:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.button--block {
+  width: 100%;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: var(--text-subtle);
+  transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
+  flex-shrink: 0;
+}
+
+.icon-button:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.text-button {
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 550;
+  padding: 0;
+  text-decoration: none;
+}
+
+.text-button:hover {
+  text-decoration: underline;
+}
+
+.input {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--duration) var(--ease), background-color var(--duration) var(--ease);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.input--code {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.input--code::placeholder {
+  color: var(--text-subtle);
+  letter-spacing: 0.22em;
+}
+
+/* --- Notices -------------------------------------------------------------- */
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  font-size: 0.9rem;
+}
+
+.notice--warn {
+  border-color: rgba(245, 181, 68, 0.35);
+  background: var(--warn-soft);
+}
+
+.notice--error {
+  border-color: rgba(244, 103, 107, 0.4);
+  background: var(--bad-soft);
+}
+
+.notice--info {
+  border-color: rgba(124, 140, 255, 0.35);
+  background: var(--accent-soft);
+}
+
+.notice__icon {
+  display: flex;
+  padding-top: 1px;
+  flex-shrink: 0;
+}
+
+.notice--warn .notice__icon {
+  color: var(--warn);
+}
+
+.notice--error .notice__icon {
+  color: var(--bad);
+}
+
+.notice__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.notice__message {
+  color: var(--text);
+}
+
+.notice__detail {
+  margin-top: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-subtle);
+  overflow-wrap: anywhere;
+}
+
+.notice__action {
+  margin-top: 0.5rem;
+}
+
+.notice__dismiss {
+  margin: -0.25rem -0.25rem 0 0;
+}
+
+/* --- Landing page --------------------------------------------------------- */
+
+.landing {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1.25rem, 4vw, 3rem);
+}
+
+.landing__inner {
+  width: 100%;
+  max-width: 62rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.landing__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  text-align: center;
+  align-items: center;
+}
+
+.landing__title {
+  font-size: clamp(1.75rem, 4.5vw, 2.6rem);
+  letter-spacing: -0.03em;
+  background: linear-gradient(180deg, #ffffff 10%, #a9b0c9 130%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.landing__lede {
+  max-width: 44rem;
+  color: var(--text-muted);
+  font-size: clamp(0.95rem, 1.6vw, 1.05rem);
+}
+
+.landing__actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  background: linear-gradient(180deg, var(--surface) 0%, var(--bg-elevated) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.4rem;
+  box-shadow: var(--shadow);
+}
+
+.card--action {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.card__title {
+  font-size: 1.05rem;
+}
+
+.card__text {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  flex: 1;
+}
+
+.card__hint {
+  color: var(--text-subtle);
+  font-size: 0.8rem;
+}
+
+.join-form {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.join-form .input {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+
+.landing__footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+  text-align: center;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.landing__note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  max-width: 46rem;
+  color: var(--text-subtle);
+  font-size: 0.82rem;
+  text-align: left;
+}
+
+.landing__note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--good);
+}
+
+.landing__signaling {
+  font-size: 0.78rem;
+  color: var(--text-subtle);
+  font-family: var(--font-mono);
+}
+
+.landing__signaling--connected strong {
+  color: var(--good);
+}
+
+.landing__signaling--connecting strong,
+.landing__signaling--reconnecting strong {
+  color: var(--warn);
+}
+
+.landing__signaling--error strong,
+.landing__signaling--closed strong {
+  color: var(--bad);
+}
+
+/* --- Status badge --------------------------------------------------------- */
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  font-size: 0.82rem;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-subtle);
+  flex-shrink: 0;
+}
+
+.status-dot--pulse {
+  animation: status-pulse 1.6s var(--ease) infinite;
+}
+
+@keyframes status-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+.status-badge--good {
+  border-color: rgba(53, 211, 154, 0.4);
+  background: var(--good-soft);
+}
+.status-badge--good .status-dot {
+  background: var(--good);
+  box-shadow: 0 0 0 3px rgba(53, 211, 154, 0.18);
+}
+
+.status-badge--pending .status-dot {
+  background: var(--accent);
+}
+
+.status-badge--warn {
+  border-color: rgba(245, 181, 68, 0.4);
+  background: var(--warn-soft);
+}
+.status-badge--warn .status-dot {
+  background: var(--warn);
+}
+
+.status-badge--bad {
+  border-color: rgba(244, 103, 107, 0.45);
+  background: var(--bad-soft);
+}
+.status-badge--bad .status-dot {
+  background: var(--bad);
+}
+
+.status-badge__detail {
+  color: var(--text-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--border-strong);
+}
+
+/* --- Room layout ---------------------------------------------------------- */
+
+.room {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  transition: padding-right var(--duration) var(--ease);
+}
+
+.room__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem clamp(1rem, 3vw, 2rem);
+  border-bottom: 1px solid var(--border);
+  background: rgba(8, 9, 13, 0.75);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.room__id {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  margin-left: 0.35rem;
+}
+
+.room__main {
+  display: flex;
+  flex-direction: column;
+  /* Centred in the row the grid hands it, so the stage sits in the middle of
+     the viewport instead of hugging the header with dead space below. */
+  justify-content: center;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  width: 100%;
+  max-width: 84rem;
+  margin: 0 auto;
+  min-height: 0;
+}
+
+.room__footer {
+  position: sticky;
+  bottom: 0;
+  padding: 0.85rem clamp(1rem, 3vw, 2rem) calc(0.85rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border);
+  background: rgba(8, 9, 13, 0.82);
+  backdrop-filter: blur(12px);
+  z-index: 20;
+}
+
+/* --- Video stage ---------------------------------------------------------- */
+
+.stage {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 52rem) {
+  .stage {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.video-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.video-tile__frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: radial-gradient(circle at 50% 40%, var(--surface-2), var(--bg-elevated) 75%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.video-tile__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  background: #000;
+}
+
+.video-tile__video--mirrored {
+  transform: scaleX(-1);
+}
+
+/* A shared screen is letterboxed, never cropped: `cover` would slice the edges
+   off a document or an IDE, which is precisely where the content lives. */
+.video-tile__video--contain {
+  object-fit: contain;
+  background: #05060a;
+}
+
+.video-tile__video--hidden {
+  /* Kept mounted so the MediaStream stays attached and audio keeps playing;
+     only the picture is hidden behind the placeholder. */
+  visibility: hidden;
+}
+
+.video-tile__placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  color: var(--text-subtle);
+  font-size: 0.88rem;
+}
+
+.video-tile__avatar {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+}
+
+/* Shown only when the browser's autoplay policy paused the remote stream. */
+.video-tile__unblock {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  background: rgba(8, 9, 13, 0.72);
+  backdrop-filter: blur(3px);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 550;
+}
+
+.video-tile__unblock-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--accent-strong);
+  color: #fff;
+  font-size: 1.1rem;
+  padding-left: 3px;
+  margin-bottom: 0.25rem;
+}
+
+.video-tile__unblock-hint {
+  font-size: 0.76rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  max-width: 20rem;
+  text-align: center;
+}
+
+/* The zoom/pan surface. Sits between the frame and the <video> so its
+   transform composes with the local-camera mirror rather than fighting it. */
+.video-tile__viewport {
+  position: absolute;
+  inset: 0;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+/* While zooming is live the browser must not claim the gesture for page zoom
+   or scrolling — without this, a pinch never reaches the handlers. */
+.video-tile__frame--zoomable {
+  touch-action: none;
+  cursor: zoom-in;
+}
+
+.video-tile__frame--zoomable.is-zoomed {
+  cursor: grab;
+}
+
+.video-tile__frame--zoomable.is-zoomed:active {
+  cursor: grabbing;
+}
+
+.video-tile__zoom {
+  position: absolute;
+  bottom: 0.7rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: rgba(8, 9, 13, 0.78);
+  border: 1px solid var(--border-strong);
+  backdrop-filter: blur(8px);
+  z-index: 4;
+}
+
+.video-tile__zoom button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  color: var(--text);
+  transition: background-color var(--duration) var(--ease);
+}
+
+.video-tile__zoom button:hover:not(:disabled) {
+  background: var(--surface-3);
+}
+
+.video-tile__zoom button:disabled {
+  opacity: 0.35;
+}
+
+.video-tile__zoom-level {
+  min-width: 3.4rem;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fullscreen control.
+   Revealed on hover/focus on pointer devices to keep the tile clean, but held
+   permanently visible on touch — a phone has no hover, and this is precisely
+   the device where fullscreen matters most. */
+.video-tile__fullscreen {
+  position: absolute;
+  bottom: 0.7rem;
+  right: 0.7rem;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(8, 9, 13, 0.72);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity var(--duration) var(--ease),
+    transform var(--duration) var(--ease),
+    background-color var(--duration) var(--ease);
+  z-index: 3;
+}
+
+.video-tile__frame:hover .video-tile__fullscreen,
+.video-tile__fullscreen:focus-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.video-tile__fullscreen:hover {
+  background: rgba(8, 9, 13, 0.9);
+  border-color: var(--accent);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .video-tile__fullscreen {
+    opacity: 1;
+    transform: none;
+    /* Comfortably tappable without crowding the tile. */
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* In fullscreen the frame is the whole screen, so the fixed 16:9 box and the
+   rounded corners have to go or the video is letterboxed inside a letterbox. */
+.video-tile__frame:fullscreen {
+  aspect-ratio: auto;
+  width: 100vw;
+  height: 100vh;
+  border: none;
+  border-radius: 0;
+  background: #000;
+}
+
+.video-tile__frame:fullscreen .video-tile__video {
+  /* Never crop when the tile owns the entire display. */
+  object-fit: contain;
+}
+
+.video-tile__frame:-webkit-full-screen {
+  aspect-ratio: auto;
+  width: 100vw;
+  height: 100vh;
+  border: none;
+  border-radius: 0;
+  background: #000;
+}
+
+.video-tile__badges {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  display: flex;
+  gap: 0.35rem;
+}
+
+.video-tile__badge {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: rgba(8, 9, 13, 0.75);
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  backdrop-filter: blur(6px);
+}
+
+.video-tile__badge--muted {
+  color: var(--bad);
+  border-color: rgba(244, 103, 107, 0.4);
+}
+
+.video-tile__badge--screen {
+  color: var(--accent);
+  border-color: rgba(124, 140, 255, 0.5);
+  background: rgba(124, 140, 255, 0.18);
+}
+
+.video-tile__label {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 550;
+  padding-left: 0.15rem;
+}
+
+.video-tile--local .video-tile__frame {
+  border-color: var(--border-strong);
+}
+
+/* --- Waiting for peer ----------------------------------------------------- */
+
+.waiting {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.35rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+}
+
+.waiting__title {
+  font-size: 1rem;
+}
+
+.waiting__text {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+/* --- Invite panel --------------------------------------------------------- */
+
+.invite {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 0.35rem;
+}
+
+.invite__row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.invite__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.5rem 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  min-width: 0;
+}
+
+.invite__field--grow {
+  flex: 1 1 16rem;
+}
+
+.invite__label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-subtle);
+}
+
+.invite__code {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  letter-spacing: 0.22em;
+  color: var(--text);
+}
+
+.invite__link {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.invite__button {
+  flex-shrink: 0;
+}
+
+.invite__hint {
+  font-size: 0.8rem;
+  color: var(--text-subtle);
+}
+
+.invite__hint--warn {
+  color: var(--warn);
+}
+
+/* --- Control bar ---------------------------------------------------------- */
+
+.control-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.87rem;
+  font-weight: 550;
+  transition:
+    background-color var(--duration) var(--ease),
+    border-color var(--duration) var(--ease),
+    color var(--duration) var(--ease);
+}
+
+.control:hover:not(:disabled) {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.control.is-active {
+  background: var(--accent-soft);
+  border-color: rgba(124, 140, 255, 0.45);
+  color: var(--text);
+}
+
+.control--subtle {
+  color: var(--text-subtle);
+}
+
+/* Reads as unavailable without being `disabled` — it still has to be tappable
+   so it can explain why it cannot be used. */
+.control.is-unavailable {
+  opacity: 0.45;
+  border-style: dashed;
+}
+
+.control.is-unavailable:hover {
+  opacity: 0.7;
+  background: var(--surface);
+  color: var(--text-muted);
+}
+
+/* Screen sharing gets its own accent rather than reusing the generic active
+   state — it is the one control whose effect is visible to the other person. */
+.control.is-sharing {
+  background: rgba(53, 211, 154, 0.16);
+  border-color: rgba(53, 211, 154, 0.5);
+  color: #7ce6bb;
+}
+
+.control.is-sharing:hover:not(:disabled) {
+  background: rgba(53, 211, 154, 0.26);
+  color: #a5f0d2;
+}
+
+.control--danger {
+  background: rgba(244, 103, 107, 0.14);
+  border-color: rgba(244, 103, 107, 0.4);
+  color: #ff9195;
+}
+
+.control--danger:hover:not(:disabled) {
+  background: rgba(244, 103, 107, 0.24);
+  color: #ffb0b3;
+}
+
+.control__icon-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.control__badge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+/* On narrow screens the labels are dropped and the icons speak for themselves,
+   which keeps all five controls on one row rather than wrapping. */
+@media (max-width: 40rem) {
+  .control__text {
+    display: none;
+  }
+
+  .control {
+    padding: 0.65rem;
+  }
+}
+
+/* --- Chat panel ----------------------------------------------------------- */
+
+.chat-panel {
+  position: fixed;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: min(var(--chat-width), 100vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-elevated);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  z-index: 40;
+  animation: slide-in var(--duration) var(--ease);
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(12px);
+    opacity: 0;
+  }
+}
+
+@media (min-width: 68rem) {
+  .room--chat-open {
+    padding-right: var(--chat-width);
+  }
+}
+
+/* On a phone the chat becomes a bottom sheet. It stops short of the control
+   bar rather than covering it: losing access to "End call" while reading a
+   message would be a poor trade for a few more lines of chat. */
+@media (max-width: 40rem) {
+  .chat-panel {
+    top: auto;
+    bottom: var(--call-footer-height);
+    height: min(58dvh, 30rem);
+    width: 100%;
+    border-left: none;
+    border-top: 1px solid var(--border);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  /* The footer stays above the sheet so its buttons remain tappable. */
+  .room__footer {
+    z-index: 45;
+  }
+
+  .chat-panel__composer {
+    padding-bottom: 0.85rem;
+  }
+}
+
+.chat-panel__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.chat-panel__title {
+  font-size: 0.98rem;
+}
+
+.chat-panel__subtitle {
+  font-size: 0.76rem;
+  color: var(--text-subtle);
+}
+
+.chat-panel__messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.chat-panel__empty {
+  color: var(--text-subtle);
+  font-size: 0.84rem;
+  margin: auto 0;
+  text-align: center;
+}
+
+.chat-message {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  max-width: 88%;
+  padding: 0.55rem 0.8rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.chat-message--self {
+  align-self: flex-end;
+  background: var(--accent-soft);
+  border-color: rgba(124, 140, 255, 0.32);
+}
+
+.chat-message__author {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-subtle);
+  font-weight: 600;
+}
+
+.chat-message__text {
+  font-size: 0.9rem;
+  /* pre-wrap preserves the peer's line breaks; anywhere stops a long
+     unbroken string from forcing the panel wider. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-message__time {
+  font-size: 0.66rem;
+  color: var(--text-subtle);
+  align-self: flex-end;
+}
+
+.chat-panel__composer {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+  padding: 0.85rem 1.1rem calc(0.85rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border);
+}
+
+.chat-panel__input {
+  flex: 1;
+  resize: none;
+  max-height: 7rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.chat-panel__input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.chat-panel__send {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-strong);
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.chat-panel__send:hover:not(:disabled) {
+  background: var(--accent);
+}
+
+.chat-panel__error {
+  padding: 0 1.1rem 0.85rem;
+  color: var(--bad);
+  font-size: 0.8rem;
+}
+
+/* --- Debug panel ---------------------------------------------------------- */
+
+.debug-panel {
+  position: fixed;
+  left: clamp(0.5rem, 2vw, 1.5rem);
+  bottom: clamp(4.75rem, 9vh, 6rem);
+  width: min(30rem, calc(100vw - 1rem));
+  max-height: min(70dvh, 40rem);
+  overflow-y: auto;
+  padding: 1.1rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-strong);
+  background: rgba(13, 15, 21, 0.97);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-lg);
+  z-index: 35;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+  animation: slide-in var(--duration) var(--ease);
+}
+
+.debug-panel__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.debug-panel__title {
+  font-size: 0.95rem;
+}
+
+.debug-panel__subtitle {
+  font-size: 0.74rem;
+  color: var(--text-subtle);
+  max-width: 26rem;
+}
+
+.debug-grid {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.debug-grid__row {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  gap: 0.75rem;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.debug-grid__row:last-child {
+  border-bottom: none;
+}
+
+.debug-grid__row:nth-child(odd) {
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.debug-grid dt {
+  color: var(--text-subtle);
+}
+
+.debug-grid__value {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  overflow-wrap: anywhere;
+}
+
+.debug-grid__value--good {
+  color: var(--good);
+}
+.debug-grid__value--warn {
+  color: var(--warn);
+}
+.debug-grid__value--bad {
+  color: var(--bad);
+}
+.debug-grid__value--neutral {
+  color: var(--text-muted);
+}
+
+.debug-panel__section {
+  margin-top: 1rem;
+}
+
+.debug-panel__section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.debug-panel__section-title {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--text-subtle);
+  margin-bottom: 0.4rem;
+}
+
+.debug-panel__list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.debug-panel__hint {
+  margin-top: 0.5rem;
+  font-size: 0.76rem;
+  color: var(--text-subtle);
+}
+
+.debug-panel__hint--warn {
+  color: var(--warn);
+}
+
+.debug-log {
+  display: flex;
+  flex-direction: column;
+  max-height: 15rem;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  scrollbar-width: thin;
+}
+
+.debug-log__row {
+  display: grid;
+  grid-template-columns: 4.75rem 5.5rem 1fr;
+  gap: 0.5rem;
+  padding: 0.22rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.debug-log__row:last-child {
+  border-bottom: none;
+}
+
+.debug-log__time {
+  color: var(--text-subtle);
+}
+
+.debug-log__scope {
+  color: var(--accent);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.debug-log__message {
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.debug-log__row--warn .debug-log__message {
+  color: var(--warn);
+}
+
+.debug-log__row--error .debug-log__message {
+  color: var(--bad);
+}
+
+@media (max-width: 40rem) {
+  .debug-log__row {
+    grid-template-columns: 4.25rem 1fr;
+  }
+
+  .debug-log__scope {
+    display: none;
+  }
+}
